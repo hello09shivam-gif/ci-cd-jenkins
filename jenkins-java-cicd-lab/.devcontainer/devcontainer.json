@@ -1,0 +1,25 @@
+{
+  "name": "Jenkins Java CI/CD Lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": true
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Jenkins Web UI",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "echo 'Codespace ready! Run: docker compose up -d'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  }
+}

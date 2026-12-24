@@ -1,0 +1,30 @@
+services:
+  jenkins:
+    # We extend the official jenkins/jenkins:lts image inline so Maven (mvn)
+    # is pre-installed and ready to use without extra files or manual Jenkins
+    # Global Tool Configuration.
+    # Note: jenkins/jenkins:lts already ships with JDK 17+ (currently JDK 17/21).
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM jenkins/jenkins:lts
+        USER root
+        RUN apt-get update \
+            && apt-get install -y --no-install-recommends maven \
+            && rm -rf /var/lib/apt/lists/* \
+            && java -version \
+            && mvn -version
+        USER jenkins
+    container_name: jenkins-cicd-lab
+    restart: unless-stopped
+    ports:
+      # Jenkins Web UI
+      - "8080:8080"
+      # Inbound Jenkins agent port
+      - "50000:50000"
+    volumes:
+      # Persists Jenkins jobs, plugins, and credentials across container restarts
+      - jenkins_home:/var/jenkins_home
+
+volumes:
+  jenkins_home:

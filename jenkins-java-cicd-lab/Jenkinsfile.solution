@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Compiling source code and packaging JAR artifact...'
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running JUnit 5 unit tests...'
+                sh 'mvn test'
+            }
+        }
+
+        stage('Scan') {
+            steps {
+                echo 'Running Checkstyle static code scan...'
+                sh 'mvn checkstyle:check'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying built JAR artifact to local deploy/ directory...'
+                sh '''
+                    mkdir -p deploy
+                    cp target/*.jar deploy/
+                    echo "Deployed artifact(s):"
+                    ls -la deploy/
+                '''
+                archiveArtifacts artifacts: 'deploy/*.jar', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: Build, Test, Scan, and Deploy all passed! Artifact is ready in deploy/.'
+        }
+        failure {
+            echo 'FAILURE: The pipeline stopped because a stage failed. Check the console output above for details.'
+        }
+    }
+}
